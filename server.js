@@ -13,6 +13,9 @@ const API_KEY = process.env.API_KEY || '';
 
 // Compress text (including generated pages and JSON) before it leaves Railway.
 app.use(compression());
+app.get('/ads.txt', (req, res) => {
+  res.redirect(301, 'https://adstxt.mediavine.com/sites/80c3c057-e005-4c3f-a5a4-5b6e721e5808/ads.txt');
+});
 app.use(express.json());
 require('./lib/public-assets').createPublicAssets(__dirname).register(app);
 require('./lib/ad-session')(app, { apiBaseUrl: API_BASE_URL, apiKey: API_KEY });
@@ -57,7 +60,7 @@ for (const directory of ['images', 'styles', 'scripts', 'data', 'fonts']) {
   }));
 }
 // Only public documents belong at the root; don't serve the repository itself.
-const publicDocuments = new Set(['ads.txt', 'robots.txt', 'sitemap.xml']);
+const publicDocuments = new Set(['robots.txt', 'sitemap.xml']);
 app.use((req, res, next) => {
   if (!publicDocuments.has(req.path.slice(1))) return next();
   return express.static(__dirname, { index: false })(req, res, next);
